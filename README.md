@@ -15,6 +15,8 @@ Based on the original work by [Scott Marley](https://github.com/s-marley/ESP32Ma
 
 ## Setup
 
+Connect the LED matrix's data wire to GPIO 26. To use a different pin, change `LED_PIN` in `ESP32Matrix.ino` before compiling.
+
 1. Install the required libraries via Arduino Library Manager:
    - FastLED
    - LEDMatrix

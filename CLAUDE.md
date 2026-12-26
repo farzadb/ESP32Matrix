@@ -68,7 +68,7 @@ Pixel art sprite data is embedded in header files under `sprites/`. Sprites use 
 
 | Constant | Value | Purpose |
 |---|---|---|
-| `DATA_PIN` | 2 | GPIO pin for LED data |
+| `LED_PIN` | 26 | GPIO pin for LED data |
 | `MATRIX_WIDTH/HEIGHT` | 16 | Matrix dimensions |
 | `BRIGHTNESS` | 32 | FastLED max brightness (0–255) |
 | `MAX_POWER_MILLIAMPS` | 2000 | Power budget |
