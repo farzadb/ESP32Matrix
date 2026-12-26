@@ -12,10 +12,10 @@ This is an **Arduino sketch** project. Use Arduino IDE or `arduino-cli`:
 
 ```bash
 # Compile
-arduino-cli compile --fqbn esp32:esp32:esp32 ESP32Matrix_ws.ino
+arduino-cli compile --fqbn esp32:esp32:esp32 ESP32Matrix.ino
 
 # Upload (replace /dev/ttyUSB0 with your port)
-arduino-cli upload -p /dev/ttyUSB0 --fqbn esp32:esp32:esp32 ESP32Matrix_ws.ino
+arduino-cli upload -p /dev/ttyUSB0 --fqbn esp32:esp32:esp32 ESP32Matrix.ino
 
 # Monitor serial output
 arduino-cli monitor -p /dev/ttyUSB0 --config baudrate=115200
@@ -25,7 +25,7 @@ Required libraries (install via Arduino Library Manager): FastLED, LEDMatrix, LE
 
 ## Architecture
 
-### Main Loop State Machine (`ESP32Matrix_ws.ino`)
+### Main Loop State Machine (`ESP32Matrix.ino`)
 
 The `.ino` file owns all global state and the main event loop. It initializes WiFi, an async HTTP server (port 80), a WebSocket server (port 81).
 
@@ -64,19 +64,19 @@ The full HTML/JS control page is stored as a string in `html.h` and served at `/
 
 Pixel art sprite data is embedded in header files under `sprites/`. Sprites use 2-bit color encoding with separate mask data. To add a new sprite, add its packed binary data and mask to the appropriate header.
 
-## Key Constants (in `ESP32Matrix_ws.ino`)
+## Key Constants (in `ESP32Matrix.ino`)
 
 | Constant | Value | Purpose |
 |---|---|---|
 | `LED_PIN` | 26 | GPIO pin for LED data |
 | `MATRIX_WIDTH/HEIGHT` | 16 | Matrix dimensions |
-| `BRIGHTNESS` | 32 | FastLED max brightness (0–255) |
-| `MAX_POWER_MILLIAMPS` | 2000 | Power budget |
+| `DEFAULT_BRIGHTNESS` | 128 | FastLED brightness (0–255) until changed at `/config` |
+| `DEFAULT_MILLIAMPS` | 2000 | Power budget until changed at `/config` |
 
 ## Adding a New App
 
 1. Create `MyApp.h` with `setupMyApp()`, `bool loopMyApp()`, `exitMyApp()`
-2. `#include "MyApp.h"` in `ESP32Matrix_ws.ino`
+2. `#include "MyApp.h"` in `ESP32Matrix.ino`
 3. Add `MYAPP` to the `appId` enum
 4. Add a case in the main `switch(currentApp)` loop
 5. Add a menu entry in `Menu.h`
