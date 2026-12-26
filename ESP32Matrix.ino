@@ -10,7 +10,6 @@
 #include <Preferences.h>
 #include "html.h"
 #include "config.h"
-#include "secrets.h"
 
 #define OTA_HOSTNAME   "esp32matrix"
 #define OTA_PASSWORD   "matrix-ota"
@@ -70,28 +69,27 @@ btnInput currentInput = NONE;
 #include "Snake.h"
 #include "Breakout.h"
 #include "Pixel.h"
+#include "WifiPortal.h"
 
 Menu menu = Menu();
 Pixel pixel = Pixel();
 Snake snake = Snake();
 Breakout breakout = Breakout();
 Tetris tetris = Tetris();
+WifiPortal wifiPortal;
 
 void setup()
 {
   Serial.begin(115200);
 
-  // Connect to Wi-Fi
-  WiFi.begin(ssid, password);
-  Serial.print("Connecting to WiFi...");
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(1000);
-    Serial.print(".");
-  }
-  Serial.println("\nConnected to WiFi");
-  Serial.print("IP Address: ");
-  Serial.println(WiFi.localIP());
-  showIP();
+  // The matrix comes first, it shows the WiFi status
+  loadConfig();
+  FastLED.addLeds<CHIPSET, LED_PIN, COLOR_ORDER>(leds[0], leds.Size());
+  FastLED.setMaxPowerInVoltsAndMilliamps(cfgVolts, cfgMilliamps);
+  FastLED.setBrightness(cfgBrightness);
+  FastLED.clear(true);
+
+  wifiPortal.connect();
 
   // Web server to serve HTML page
   server.on("/", HTTP_GET, [](AsyncWebServerRequest *request) {
@@ -141,12 +139,7 @@ void setup()
 
   setupOTA();
 
-  loadConfig();
-  FastLED.addLeds<CHIPSET, LED_PIN, COLOR_ORDER>(leds[0], leds.Size());
-  FastLED.setMaxPowerInVoltsAndMilliamps(cfgVolts, cfgMilliamps);
-  FastLED.setBrightness(cfgBrightness);
-  FastLED.clear(true);
-  FastLED.show();
+  showIP();
 }
 
 void setupOTA(){
@@ -186,20 +179,21 @@ void setupOTA(){
 }
 
 void showIP(){
-  char strIP[16] = "               ";
-  IPAddress ip = WiFi.localIP();
-  ip.toString().toCharArray(strIP, 16);
-  Serial.println(strIP);
+  String ip = WiFi.localIP().toString();
+  Serial.printf("IP Address: %s\n", ip.c_str());
+  String text = "   " + ip;   // start off the right-hand edge
+  FastLED.clear();
   ScrollingMsg.SetFont(MatriseFontData);
-  ScrollingMsg.Init(&leds, leds.Width(), ScrollingMsg.FontHeight() + 1, 0, 0);
-  ScrollingMsg.SetText((unsigned char *)strIP, sizeof(strIP) - 1);
+  ScrollingMsg.Init(&leds, leds.Width(), ScrollingMsg.FontHeight() + 1, 0, 5);
+  ScrollingMsg.SetText((unsigned char *)text.c_str(), text.length());
   ScrollingMsg.SetTextColrOptions(COLR_RGB | COLR_SINGLE, 0xff, 0xff, 0xff);
   ScrollingMsg.SetScrollDirection(SCROLL_LEFT);
-  ScrollingMsg.SetFrameRate(160 / MATRIX_WIDTH);       // Faster for larger matrices
 
   while(ScrollingMsg.UpdateText() == 0) {
-    FastLED.show();  
+    FastLED.show();
+    delay(50);
   }
+  FastLED.clear(true);
 }
 
 void loop()

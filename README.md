@@ -8,19 +8,14 @@ Based on the original work by [Scott Marley](https://github.com/s-marley/ESP32Ma
 
 - **Bluetooth removed** — replaced with WiFi + WebSocket control
 - **Web-based UI** — a browser controller page is served directly from the ESP32 at `http://<device-ip>/`. No app install required, works on any device
+- **WiFi setup portal** — no hard-coded credentials; when it can't connect, the matrix opens its own access point for picking a network
 - **OTA updates** — flash new firmware over WiFi (hostname: `esp32matrix`, password: `matrix-ota`)
 - **Config page** — adjust brightness, milliamps, and voltage at `http://<device-ip>/config`, saved to NVS so settings persist across reboots
 - Other small fixes
 
 ## Setup
 
-1. Copy `secrets.h.sample` to `secrets.h` and fill in your WiFi credentials:
-   ```cpp
-   const char* ssid     = "your_wifi_ssid";
-   const char* password = "your_wifi_password";
-   ```
-
-2. Install the required libraries via Arduino Library Manager:
+1. Install the required libraries via Arduino Library Manager:
    - FastLED
    - LEDMatrix
    - LEDSprites
@@ -28,13 +23,17 @@ Based on the original work by [Scott Marley](https://github.com/s-marley/ESP32Ma
    - ESPAsyncWebServer
    - WebSocketsServer
 
-3. Compile and upload using Arduino IDE or `arduino-cli`:
+2. Compile and upload using Arduino IDE or `arduino-cli`:
    ```bash
    arduino-cli compile --fqbn esp32:esp32:d32 ESP32Matrix.ino
    arduino-cli upload -p <PORT> --fqbn esp32:esp32:d32 ESP32Matrix.ino
    ```
 
-4. On first boot the IP address scrolls across the matrix. Open that address in a browser to control the device.
+3. On first boot the matrix shows an orange WiFi symbol and scrolls `JOIN WIFI: MATRIX-SETUP`. Join that network with your phone (no password). The setup page opens by itself; if it doesn't, go to `http://192.168.16.1/`. Pick your network, enter its password and press Connect.
+
+4. Once connected, the IP address scrolls across the matrix, and does so on every boot. Open that address in a browser to control the device.
+
+The credentials are saved to NVS. If the saved network can't be reached within 20 seconds of booting, the setup network opens again. While nobody is joined to it, the matrix keeps retrying the saved network every 30 seconds, so it recovers by itself after a power cut.
 
 ## Controls
 

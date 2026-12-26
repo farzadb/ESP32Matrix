@@ -52,6 +52,10 @@ Apps render directly to the global `leds` matrix object (`cLEDMatrix<16, 16, HOR
 - **LEDSprites / cSprite** — Used by Breakout for ball, paddle, and block sprites
 - **LEDText / cLEDText** — Used by Menu for scrolling text; font data in `FontMatrise.h`
 
+### WiFi Provisioning
+
+`WifiPortal.h` runs at the start of `setup()`, before the normal routes are registered. `wifiPortal.connect()` joins the network saved in NVS (namespace `wifi`). If that fails it opens the unsecured `MATRIX-SETUP` access point with a captive portal (`portal_page.h`), and from there it only ever leaves through `ESP.restart()`, so portal routes and normal routes never coexist on `server`. Its HTTP handlers run on the async_tcp task and hand work to the main loop through atomics; keep joining networks on the main loop. Status is drawn on the matrix, so FastLED must be initialized first.
+
 ### Web Control Interface
 
 The full HTML/JS control page is stored as a string in `html.h` and served at `/`. WebSocket messages are single characters: `W` (up), `A` (left), `S` (down), `D` (right), `M` (menu). 
